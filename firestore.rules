@@ -1,0 +1,197 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidLevel(level) {
+      return level in ['N5', 'N4'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        isValidLevel(data.activeLevel) &&
+        data.dailyGoal is int && data.dailyGoal >= 5 && data.dailyGoal <= 200 &&
+        data.todayCompleted is int && data.todayCompleted >= 0 && data.todayCompleted <= 1000 &&
+        data.lastStudyDate is string && data.lastStudyDate.size() <= 16 &&
+        data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 3650 &&
+        data.longestStreak is int && data.longestStreak >= 0 && data.longestStreak <= 3650 &&
+        data.darkThemeMode in ['SYSTEM', 'LIGHT', 'DARK'] &&
+        data.reminderEnabled is bool &&
+        data.reminderHour is int && data.reminderHour >= 0 && data.reminderHour <= 23 &&
+        data.totalXp is int && data.totalXp >= 0 && data.totalXp <= 10000000 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidLearningProgress(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.itemType in ['VOCAB', 'KANJI', 'GRAMMAR', 'READING', 'LISTENING'] &&
+        isValidLevel(data.level) &&
+        data.mastery is int && data.mastery >= 0 && data.mastery <= 5 &&
+        data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 10000 &&
+        data.wrongCount is int && data.wrongCount >= 0 && data.wrongCount <= 10000 &&
+        data.weak is bool &&
+        data.bookmarked is bool &&
+        data.lastReviewedDate is string && data.lastReviewedDate.size() <= 16 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMockResult(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        isValidLevel(data.level) &&
+        data.examType in ['MOCK', 'RENSHUU_VOCAB', 'RENSHUU_KANJI', 'RENSHUU_GRAMMAR', 'RENSHUU_SENTENCE', 'RENSHUU_TRANSLATION'] &&
+        data.score is int && data.score >= 0 && data.score <= 1000 &&
+        data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 500 &&
+        data.vocabScore is int && data.vocabScore >= 0 && data.vocabScore <= 500 &&
+        data.grammarScore is int && data.grammarScore >= 0 && data.grammarScore <= 500 &&
+        data.readingScore is int && data.readingScore >= 0 && data.readingScore <= 500 &&
+        data.listeningScore is int && data.listeningScore >= 0 && data.listeningScore <= 500 &&
+        data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 18000 &&
+        data.passed is bool &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidDailyHistory(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 12 &&
+        data.wordsReviewed is int && data.wordsReviewed >= 0 && data.wordsReviewed <= 5000 &&
+        data.kanjiReviewed is int && data.kanjiReviewed >= 0 && data.kanjiReviewed <= 5000 &&
+        data.grammarReviewed is int && data.grammarReviewed >= 0 && data.grammarReviewed <= 5000 &&
+        data.quizzesCompleted is int && data.quizzesCompleted >= 0 && data.quizzesCompleted <= 500 &&
+        data.minutesStudied is int && data.minutesStudied >= 0 && data.minutesStudied <= 1440 &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTutorMessage(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.role in ['USER', 'MODEL'] &&
+        data.mode in ['CHAT', 'EXPLAIN_GRAMMAR', 'CORRECT_SENTENCE', 'KAIWA', 'EXPLAIN_KANJI', 'MARATHI_TRANSLATE', 'QUIZ_GEN'] &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 8000 &&
+        isValidLevel(data.level) &&
+        isValidTimestamp(data.createdAt) &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().keys().hasAll(['userId', 'displayName', 'activeLevel', 'dailyGoal', 'todayCompleted', 'lastStudyDate', 'streakDays', 'longestStreak', 'darkThemeMode', 'reminderEnabled', 'reminderHour', 'totalXp', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['userId', 'displayName', 'activeLevel', 'dailyGoal', 'todayCompleted', 'lastStudyDate', 'streakDays', 'longestStreak', 'darkThemeMode', 'reminderEnabled', 'reminderHour', 'totalXp', 'createdAt', 'updatedAt']) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'activeLevel', 'dailyGoal', 'todayCompleted', 'lastStudyDate', 'streakDays', 'longestStreak', 'darkThemeMode', 'reminderEnabled', 'reminderHour', 'totalXp', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /progress/{itemKey} {
+        allow get: if isOwner(userId) && isValidId(itemKey);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(itemKey) &&
+          incoming().keys().hasAll(['userId', 'itemType', 'level', 'mastery', 'correctCount', 'wrongCount', 'weak', 'bookmarked', 'lastReviewedDate', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'itemType', 'level', 'mastery', 'correctCount', 'wrongCount', 'weak', 'bookmarked', 'lastReviewedDate', 'createdAt', 'updatedAt']) &&
+          isValidLearningProgress(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(itemKey) &&
+          isValidLearningProgress(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().itemType == existing().itemType &&
+          incoming().level == existing().level &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['mastery', 'correctCount', 'wrongCount', 'weak', 'bookmarked', 'lastReviewedDate', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(itemKey);
+      }
+
+      match /mockResults/{resultId} {
+        allow get: if isOwner(userId) && isValidId(resultId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(resultId) &&
+          incoming().keys().hasAll(['userId', 'level', 'examType', 'score', 'totalQuestions', 'vocabScore', 'grammarScore', 'readingScore', 'listeningScore', 'durationSeconds', 'passed', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'level', 'examType', 'score', 'totalQuestions', 'vocabScore', 'grammarScore', 'readingScore', 'listeningScore', 'durationSeconds', 'passed', 'createdAt', 'updatedAt']) &&
+          isValidMockResult(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(resultId);
+      }
+
+      match /dailyHistory/{dateKey} {
+        allow get: if isOwner(userId) && isValidId(dateKey);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(dateKey) &&
+          incoming().keys().hasAll(['userId', 'dateKey', 'wordsReviewed', 'kanjiReviewed', 'grammarReviewed', 'quizzesCompleted', 'minutesStudied', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'dateKey', 'wordsReviewed', 'kanjiReviewed', 'grammarReviewed', 'quizzesCompleted', 'minutesStudied', 'createdAt', 'updatedAt']) &&
+          isValidDailyHistory(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+          isValidId(dateKey) &&
+          isValidDailyHistory(incoming(), userId) &&
+          incoming().userId == existing().userId &&
+          incoming().dateKey == existing().dateKey &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['wordsReviewed', 'kanjiReviewed', 'grammarReviewed', 'quizzesCompleted', 'minutesStudied', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(dateKey);
+      }
+
+      match /tutorMessages/{messageId} {
+        allow get: if isOwner(userId) && isValidId(messageId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(messageId) &&
+          incoming().keys().hasAll(['userId', 'role', 'mode', 'text', 'level', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['userId', 'role', 'mode', 'text', 'level', 'createdAt', 'updatedAt']) &&
+          isValidTutorMessage(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(messageId);
+      }
+    }
+  }
+}

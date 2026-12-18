@@ -1,0 +1,6 @@
+{
+  "name": "Nihongo Master",
+  "description": "JLPT N5 & N4 Japanese learning app with vocabulary, kanji, grammar, reading, listening, renshuu practice, mock tests, Marathi translations, and AI tutor.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

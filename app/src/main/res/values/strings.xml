@@ -1,0 +1,19 @@
+<resources>
+    <string name="app_name">Nihongo Master</string>
+    <string name="app_subtitle">JLPT N5 &amp; N4 Companion</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_study">Study</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_tutor">AI Tutor</string>
+    <string name="nav_progress">Progress</string>
+    <string name="level_n5">JLPT N5</string>
+    <string name="level_n4">JLPT N4</string>
+    <string name="audio_play">Play pronunciation</string>
+    <string name="audio_slow">Slow 0.65x</string>
+    <string name="audio_normal">Normal 1.0x</string>
+    <string name="marathi_label">मराठी</string>
+    <string name="offline_ready">Offline ready</string>
+    <string name="download_offline">Download pack</string>
+</resources>

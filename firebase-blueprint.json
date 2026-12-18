@@ -1,0 +1,120 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated learner profile, active JLPT level, daily goals, streak, and preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "Learner display name." },
+        "activeLevel": { "type": "string", "enum": ["N5", "N4"], "description": "Selected JLPT study level." },
+        "dailyGoal": { "type": "integer", "description": "Daily target study items." },
+        "todayCompleted": { "type": "integer", "description": "Items studied on lastStudyDate." },
+        "lastStudyDate": { "type": "string", "description": "ISO date yyyy-MM-dd of latest study session." },
+        "streakDays": { "type": "integer", "description": "Current consecutive study streak in days." },
+        "longestStreak": { "type": "integer", "description": "Best recorded study streak in days." },
+        "darkThemeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"], "description": "Preferred UI theme." },
+        "reminderEnabled": { "type": "boolean", "description": "Whether daily revision reminder is enabled." },
+        "reminderHour": { "type": "integer", "description": "Preferred reminder hour (0-23)." },
+        "totalXp": { "type": "integer", "description": "Total XP earned from real study actions." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "activeLevel", "dailyGoal", "todayCompleted", "lastStudyDate", "streakDays", "longestStreak", "darkThemeMode", "reminderEnabled", "reminderHour", "totalXp", "createdAt", "updatedAt"]
+    },
+    "LearningProgress": {
+      "title": "LearningProgress",
+      "description": "Per-item spaced mastery record for vocabulary, kanji, grammar, reading, and listening.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "itemType": { "type": "string", "enum": ["VOCAB", "KANJI", "GRAMMAR", "READING", "LISTENING"] },
+        "level": { "type": "string", "enum": ["N5", "N4"] },
+        "mastery": { "type": "integer", "description": "Mastery level 0..5." },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "weak": { "type": "boolean" },
+        "bookmarked": { "type": "boolean" },
+        "lastReviewedDate": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "itemType", "level", "mastery", "correctCount", "wrongCount", "weak", "bookmarked", "lastReviewedDate", "createdAt", "updatedAt"]
+    },
+    "MockResult": {
+      "title": "MockResult",
+      "description": "Recorded score and breakdown from a real mock exam or renshuu practice session.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "level": { "type": "string", "enum": ["N5", "N4"] },
+        "examType": { "type": "string", "enum": ["MOCK", "RENSHUU_VOCAB", "RENSHUU_KANJI", "RENSHUU_GRAMMAR", "RENSHUU_SENTENCE", "RENSHUU_TRANSLATION"] },
+        "score": { "type": "integer" },
+        "totalQuestions": { "type": "integer" },
+        "vocabScore": { "type": "integer" },
+        "grammarScore": { "type": "integer" },
+        "readingScore": { "type": "integer" },
+        "listeningScore": { "type": "integer" },
+        "durationSeconds": { "type": "integer" },
+        "passed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "level", "examType", "score", "totalQuestions", "vocabScore", "grammarScore", "readingScore", "listeningScore", "durationSeconds", "passed", "createdAt", "updatedAt"]
+    },
+    "DailyHistory": {
+      "title": "DailyHistory",
+      "description": "Per-day real learning activity summary.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "dateKey": { "type": "string" },
+        "wordsReviewed": { "type": "integer" },
+        "kanjiReviewed": { "type": "integer" },
+        "grammarReviewed": { "type": "integer" },
+        "quizzesCompleted": { "type": "integer" },
+        "minutesStudied": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "dateKey", "wordsReviewed", "kanjiReviewed", "grammarReviewed", "quizzesCompleted", "minutesStudied", "createdAt", "updatedAt"]
+    },
+    "TutorMessage": {
+      "title": "TutorMessage",
+      "description": "AI Japanese Tutor conversation history message.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "role": { "type": "string", "enum": ["USER", "MODEL"] },
+        "mode": { "type": "string", "enum": ["CHAT", "EXPLAIN_GRAMMAR", "CORRECT_SENTENCE", "KAIWA", "EXPLAIN_KANJI", "MARATHI_TRANSLATE", "QUIZ_GEN"] },
+        "text": { "type": "string" },
+        "level": { "type": "string", "enum": ["N5", "N4"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "role", "mode", "text", "level", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "Per-user profile and study settings."
+    },
+    "/users/{userId}/progress/{itemKey}": {
+      "schema": { "$ref": "LearningProgress" },
+      "description": "Per-item mastery progress for the learner."
+    },
+    "/users/{userId}/mockResults/{resultId}": {
+      "schema": { "$ref": "MockResult" },
+      "description": "Mock exam and Renshuu practice results."
+    },
+    "/users/{userId}/dailyHistory/{dateKey}": {
+      "schema": { "$ref": "DailyHistory" },
+      "description": "Daily study history log keyed by yyyy-MM-dd."
+    },
+    "/users/{userId}/tutorMessages/{messageId}": {
+      "schema": { "$ref": "TutorMessage" },
+      "description": "AI Japanese Tutor conversation history."
+    }
+  }
+}
